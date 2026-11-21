@@ -1626,6 +1626,113 @@ thead th {
   gap: 10px;
 }
 
+/* ==================== 顶部错误悬浮窗 ==================== */
+
+/* 顶栏高度约 58px，浮层贴在它下方 14px，既在屏幕上方又不挡住顶栏操作 */
+.notice-stack {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: min(460px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.notice {
+  --notice-color: var(--danger);
+  --notice-bg: var(--danger-soft);
+
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 10px 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--notice-color) 24%, var(--line));
+  border-left: 3px solid var(--notice-color);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+  animation: notice-in 0.22s var(--ease);
+}
+
+.notice[data-type="warn"] {
+  --notice-color: var(--warn);
+  --notice-bg: var(--warn-soft);
+}
+
+.notice[data-type="info"] {
+  --notice-color: var(--accent);
+  --notice-bg: var(--accent-soft);
+}
+
+.notice-icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--notice-bg);
+  color: var(--notice-color);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.notice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.notice-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--notice-color);
+}
+
+.notice-text {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.notice-close {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+  transition: background 0.14s var(--ease), color 0.14s var(--ease);
+}
+
+.notice-close:hover {
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+
+.notice.is-leaving {
+  animation: notice-out 0.18s var(--ease) forwards;
+}
+
 /* ==================== Toast ==================== */
 
 .toast-container {
@@ -1752,6 +1859,29 @@ thead th {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* 顶部悬浮窗从上方落下，和位置一致，方向感更自然 */
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes notice-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.99);
   }
 }
 
