@@ -275,6 +275,13 @@
                 <div class="form-actions">
                   <button type="submit" class="btn btn-primary" id="btn-login">登录并开始上传</button>
                   <button type="button" class="btn btn-ghost" id="btn-logout" disabled>退出登录</button>
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    id="btn-copy-link"
+                    disabled
+                    title="复制观察页链接，粘贴到浏览器即可直接查看本机数据"
+                  >复制链接</button>
                 </div>
               </form>
 
@@ -286,6 +293,9 @@
               <p class="page-hint">
                 服务器地址需与后端保持一致，例如 http://localhost:8080。
                 手动登录成功后会加密保存密码，下次启动自动登录。
+              </p>
+              <p class="page-hint">
+                点「复制链接」可把观察页地址写入剪贴板，粘贴到浏览器地址栏即可直达观察页，无需再次登录。
               </p>
             </div>
 

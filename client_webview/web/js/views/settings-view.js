@@ -6,7 +6,7 @@
  *   2. 账号与上传  服务器地址、邮箱、密码、登录/退出、实时上传状态
  *   3. 进程屏蔽    被屏蔽进程列表与解除屏蔽
  */
-import { $, $$ } from "../util.js";
+import { $, $$, copyText } from "../util.js";
 import { api } from "../api.js";
 import { showToast } from "../ui.js";
 import { state } from "../state.js";
@@ -42,6 +42,7 @@ export function initSettingsView({ refresh }) {
   els.loginForm = $("#login-form");
   els.loginBtn = $("#btn-login");
   els.logoutBtn = $("#btn-logout");
+  els.copyLinkBtn = $("#btn-copy-link");
   els.forgotBtn = $("#btn-forgot-password");
   els.statusCard = $("#account-status");
   els.statusText = $("#account-status-text");
@@ -90,6 +91,7 @@ export function initSettingsView({ refresh }) {
   // 登录表单
   els.loginForm.addEventListener("submit", handleLogin);
   els.logoutBtn.addEventListener("click", handleLogout);
+  els.copyLinkBtn.addEventListener("click", handleCopyLink);
   els.forgotBtn?.addEventListener("click", handleForgotPassword);
 
   // 屏蔽列表
@@ -133,6 +135,8 @@ export async function renderSettings() {
 
   els.loginBtn.disabled = Boolean(settings.loggedIn) || busy;
   els.logoutBtn.disabled = !settings.loggedIn || busy;
+  // 复制观察链接需要先登录（链接里的秘钥要凭 Token 向服务器换取）
+  els.copyLinkBtn.disabled = !settings.loggedIn || busy;
 
   if (state.settingsPage === "blocked") renderBlockedList();
 }
@@ -147,6 +151,7 @@ export function renderUpload(upload) {
   const loggedIn = Boolean(upload.loggedIn);
   els.loginBtn.disabled = loggedIn;
   els.logoutBtn.disabled = !loggedIn;
+  els.copyLinkBtn.disabled = !loggedIn;
 
   let text;
   let stage = upload.stage || "not_login";
@@ -196,6 +201,44 @@ async function handleForgotPassword() {
     showToast("已在浏览器中打开「忘记密码」页面", "success", 2600);
   } else {
     showToast(result?.message || "打开「忘记密码」页面失败", "error", 3200);
+  }
+}
+
+/**
+ * 复制观察页直达链接
+ *
+ * 链接由 Python 端带着 Token 向服务器换取当前秘钥后拼出（形如 /monitor?key=xxx），
+ * 粘贴到浏览器地址栏即可直接查看本机数据，不用在网页端再登录一次。
+ * 未登录、秘钥已作废或服务器不可达时，按接口返回的提示文案告知用户。
+ */
+async function handleCopyLink() {
+  if (busy) return;
+
+  const originalText = els.copyLinkBtn.textContent;
+  els.copyLinkBtn.disabled = true;
+  els.copyLinkBtn.textContent = "生成中…";
+
+  try {
+    const result = await api.getObserveLink();
+    if (!result?.ok || !result.url) {
+      showToast(result?.message || "复制观察链接失败", "error", 3200);
+      return;
+    }
+
+    const copied = await copyText(result.url);
+    if (copied) {
+      showToast(result.message || "观察链接已复制，粘贴到浏览器即可查看", "success", 3200);
+    } else {
+      // 剪贴板被系统策略拦住时，把链接直接展示出来，用户可手动复制
+      showToast(`剪贴板不可用，请手动复制：${result.url}`, "warn", 6000);
+    }
+  } catch (error) {
+    showToast(`复制观察链接失败：${error.message}`, "error", 3200);
+  } finally {
+    els.copyLinkBtn.textContent = originalText;
+    // 恢复可用性：以最近一次快照/设置里的登录状态为准
+    const loggedIn = Boolean(state.snapshot?.upload?.loggedIn ?? state.settings?.loggedIn);
+    els.copyLinkBtn.disabled = !loggedIn;
   }
 }
 
@@ -251,6 +294,7 @@ async function handleLogin(event) {
     const loggedIn = Boolean(state.snapshot?.upload?.loggedIn);
     els.loginBtn.disabled = loggedIn;
     els.logoutBtn.disabled = !loggedIn;
+    els.copyLinkBtn.disabled = !loggedIn;
   }
 }
 
@@ -277,6 +321,7 @@ async function handleLogout() {
     busy = false;
     els.loginBtn.disabled = false;
     els.logoutBtn.disabled = true;
+    els.copyLinkBtn.disabled = true;
   }
 }
 

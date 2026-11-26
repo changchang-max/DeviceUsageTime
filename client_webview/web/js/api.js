@@ -228,6 +228,12 @@ async function mockCall(method, ...args) {
       return respond({ ok: true, message: "已退出登录，停止上传数据" });
     case "open_forgot_password":
       return respond({ ok: true, url: `${args[0] || "http://localhost:8080"}/forgot-password` });
+    case "get_observe_link":
+      return respond({
+        ok: true,
+        url: `${mockState.serverUrl}/monitor?key=${encodeURIComponent("demo-observe-key")}`,
+        message: "观察链接已复制，粘贴到浏览器即可查看",
+      });
     case "set_auto_startup":
       mockState.autoStartup = Boolean(args[0]);
       return respond({ ok: true, enabled: mockState.autoStartup, message: "mock 模式仅演示状态" });
@@ -300,6 +306,7 @@ export const api = {
   login: (serverUrl, email, password) => call("login", serverUrl, email, password),
   logout: () => call("logout"),
   openForgotPassword: (serverUrl, email) => call("open_forgot_password", serverUrl, email),
+  getObserveLink: () => call("get_observe_link"),
   setAutoStartup: (enabled) => call("set_auto_startup", enabled),
   listHistory: () => call("list_history"),
   loadHistory: (file) => call("load_history", file),

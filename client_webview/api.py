@@ -354,6 +354,41 @@ class WebApi:
             logging.error(f"打开忘记密码页面失败: {e}")
             return {"ok": False, "url": target, "message": f"打开浏览器失败：{e}"}
 
+    def get_observe_link(self) -> dict:
+        """生成网页端「观察页」的直达链接（供登录页的「复制链接」按钮使用）
+
+        链接形如 {服务器地址}/monitor?key={秘钥}，粘贴到浏览器即可直接查看本机数据，
+        无需在网页端再次登录。秘钥不能复用登录时的缓存，因为用户可能在网页端
+        「个人中心」重新生成过秘钥，所以每次点击都向服务器实时获取。
+
+        返回:
+            dict: {"ok": bool, "url": str, "message": str}
+        """
+        token = self.config.get_token()
+        if not token:
+            return {"ok": False, "url": "", "message": "请先登录后再复制观察链接"}
+
+        server_url = self.config.get_server_url()
+        try:
+            client = network.ApiClient(base_url=server_url, token=token)
+            profile = client.get_user_profile()
+        except network.ApiException as e:
+            logging.warning(f"获取观察链接失败: {e}")
+            message = "登录已失效，请重新登录后再复制" if e.code == 401 else f"获取秘钥失败：{e}"
+            return {"ok": False, "url": "", "message": message}
+        except Exception as e:
+            logging.error(f"获取观察链接异常: {e}")
+            return {"ok": False, "url": "", "message": f"获取秘钥失败：{e}"}
+
+        secret_key = (profile or {}).get("secretKey") or ""
+        if not secret_key:
+            return {"ok": False, "url": "", "message": "秘钥已作废，请先在网页端「个人中心」重新生成秘钥"}
+
+        # 秘钥可能含特殊字符，必须 URL 编码后再拼入链接（与网页端个人中心的分享链接一致）
+        link = f"{server_url}/monitor?key={urllib.parse.quote(secret_key, safe='')}"
+        logging.info(f"已生成观察页链接: {link}")
+        return {"ok": True, "url": link, "message": "观察链接已复制，粘贴到浏览器即可查看"}
+
     def set_auto_startup(self, enabled: bool) -> dict:
         """开启/关闭开机自启动
 
