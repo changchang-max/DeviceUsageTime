@@ -15,8 +15,6 @@ export const state = {
   snapshot: null,
   /** 最近一次设置信息 */
   settings: null,
-  /** 是否运行在 mock（纯前端预览）模式 */
-  mock: false,
   /** 设置页中被选中的屏蔽项 */
   selectedBlocked: null,
   /** 上一次上传状态，用于状态切换时弹轻提示 */

@@ -24,6 +24,8 @@ const POLL_INTERVAL = 1000;
 
 let pollTimer = null;
 let polling = false;
+// 快照读取失败只提示一次，避免断连时每秒弹一次提示
+let snapshotErrorShown = false;
 
 /* ============================================================
    轮询与渲染
@@ -38,8 +40,13 @@ async function refreshSnapshot() {
   try {
     const snapshot = await api.getSnapshot();
     if (snapshot) applySnapshot(snapshot);
+    snapshotErrorShown = false;
   } catch (error) {
     console.error("[app] 获取快照失败:", error);
+    if (!snapshotErrorShown) {
+      snapshotErrorShown = true;
+      showToast(`读取真实数据失败：${error.message}`, "error", 5000);
+    }
   } finally {
     polling = false;
   }
@@ -308,10 +315,13 @@ async function bootstrap() {
   // 历史模式提示条上的“返回今天”
   $("#btn-back-today").addEventListener("click", backToToday);
 
-  // 初始化与 Python 的桥接通道（浏览器中会自动降级为 mock）
-  state.mock = await initBridge();
-  if (state.mock) {
-    showToast("演示模式：未连接 Python 后端，数据为模拟值", "warn", 3600);
+  // 初始化与 Python 的桥接通道：前端只使用真实采集数据，桥接不可用就直接报错
+  try {
+    await initBridge();
+  } catch (error) {
+    showToast(`未连接 Python 后端（${error.message}），界面不会显示任何数据`, "error", 6000);
+    // 没有真实数据源，继续轮询只会每秒报错，直接停下
+    return;
   }
 
   // 首屏数据

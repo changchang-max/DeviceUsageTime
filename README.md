@@ -44,7 +44,7 @@
 | --- | --- |
 | ![设置进程屏蔽](docs/images/client-settings-blocked.png) | ![退出确认](docs/images/client-exit-confirm.png) |
 
-> 截图取自客户端内置的前端演示模式（`index.html?mock=1`），数据为模拟值，不代表真实用户数据。
+> 截图为界面效果示意，其中数值取自截图时的本地采集，不代表真实用户数据。
 
 ## 项目结构
 
@@ -103,13 +103,9 @@ python main.py
 
 可用参数：`--debug` 打开调试模式、`--width/--height` 指定窗口尺寸（默认 920×700）、`--port` 指定静态服务端口（默认随机）。
 
-只调界面时不必启动 Python，前端自带 mock 数据：
+前端不再内置任何模拟数据，界面里的每一项数值都来自 Python 端真实采集，因此必须通过 `python main.py` 启动（页面依赖 pywebview 桥接）。直接用浏览器打开 `index.html` 只会提示未连接 Python 后端，不会渲染任何数据。
 
-```bash
-python -m http.server 8899 --directory client_webview/web
-# 浏览器打开：http://127.0.0.1:8899/index.html?mock=1
-# 深链直达某个页面：#history、#settings/general、#settings/account、#settings/blocked
-```
+调试前端时可用 `--debug` 打开审查元素，窗口尺寸用 `--width/--height` 指定（默认 920×700），深链可达 `#history`、`#settings/general`、`#settings/account`、`#settings/blocked`。
 
 ### 打包 exe
 
